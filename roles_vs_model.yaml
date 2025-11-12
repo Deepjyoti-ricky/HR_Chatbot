@@ -1,0 +1,21 @@
+# Role-based semantic model configuration
+# Maps Snowflake roles to available semantic models
+
+role_to_semantic:
+  # HR Analyst role - full access to all models
+  HR_ANALYST:
+    - "DATA_INNOVATION_LAB.IBS_HRM_PDL_LAB_DM.ML_MODEL/HC_LOW_AGR_SS_SEM_MOD.yaml"
+    - "DATA_INNOVATION_LAB.IBS_HRM_PDL_LAB_DM.ML_MODEL/HC_BASE_LOW_SEMANTIC_MODEL.yaml"
+  
+  # People Analytics role - access to aggregated models
+  PEOPLE_ANALYTICS:
+    - "DATA_INNOVATION_LAB.IBS_HRM_PDL_LAB_DM.ML_MODEL/HC_LOW_AGR_SS_SEM_MOD.yaml"
+  
+  # Manager role - limited access
+  MANAGER:
+    - "DATA_INNOVATION_LAB.IBS_HRM_PDL_LAB_DM.ML_MODEL/HC_BASE_LOW_SEMANTIC_MODEL.yaml"
+  
+  # Default fallback for any other role
+  DEFAULT:
+    - "DATA_INNOVATION_LAB.IBS_HRM_PDL_LAB_DM.ML_MODEL/HC_LOW_AGR_SS_SEM_MOD.yaml"
+
