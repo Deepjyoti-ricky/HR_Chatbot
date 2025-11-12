@@ -16,12 +16,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Import theme function
+# Import theme function and navigation from main app
 try:
-    from app import apply_theme_styles
+    from app import apply_theme_styles, display_top_navigation, get_user_info
     apply_theme_styles()
-except:
-    pass
+    
+    # Get user info and display navigation
+    user_email, user_name = get_user_info()
+    display_top_navigation(user_name, current_page="Contact")
+except Exception as e:
+    st.error(f"Error loading shared components: {e}")
 
 # Page content
 st.title("📧 Contact & Support")

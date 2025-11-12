@@ -158,6 +158,16 @@ def apply_theme_styles():
     st.markdown(
         f"""
         <style>
+        /* Hide Streamlit's default page navigation */
+        [data-testid="stSidebarNav"] {{
+            display: none;
+        }}
+        
+        /* Hide the "streamlit app" label */
+        [data-testid="stSidebarNavItems"] {{
+            display: none;
+        }}
+        
         /* 1. Main Content Area Background and Text */
         [data-testid="stAppViewContainer"] {{
             background-color: {MAIN_BG}; 
@@ -276,6 +286,62 @@ def apply_theme_styles():
         text-align: left;
         display: block; 
     }}
+    
+    /* Custom Top Navigation Bar */
+    .top-nav {{
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background-color: {HEADER_BG};
+        border-bottom: 1px solid #444;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        z-index: 999;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }}
+    
+    .top-nav-items {{
+        display: flex;
+        gap: 32px;
+        align-items: center;
+        margin-left: 20px;
+    }}
+    
+    .top-nav-item {{
+        color: {TEXT_COLOR};
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }}
+    
+    .top-nav-item:hover {{
+        background-color: rgba(167, 139, 250, 0.2);
+        color: #a78bfa;
+    }}
+    
+    .top-nav-item.active {{
+        background-color: #a78bfa;
+        color: white;
+    }}
+    
+    .top-nav-user {{
+        margin-left: auto;
+        color: {TEXT_COLOR};
+        font-size: 14px;
+    }}
+    
+    /* Add padding to main content to account for fixed navbar */
+    .main .block-container {{
+        padding-top: 80px !important;
+    }}
+    
     [data-testid="stChatInput"] {{
         background-color: {CHAT_INPUT_BG} !important; /* Dark background for the whole input area */
         border-top: 1px solid #333333; /* Optional: Subtle line above the chatbox */
@@ -324,8 +390,13 @@ def main():
     # Apply theme styles
     apply_theme_styles()
     
-    # Get user info and display UI
+    # Get user info
     user_email, user_name = get_user_info()
+    
+    # Display top navigation
+    display_top_navigation(user_name, current_page="Home")
+    
+    # Display sidebar
     show_header_and_sidebar(user_name)
     
     # Display welcome message and suggestions only if no conversation started
@@ -401,6 +472,74 @@ def get_user_info():
         user_name = user_id.replace('.', ' ').title()
         return user_email, user_name
     return "User", "User"
+
+def display_top_navigation(user_name: str, current_page: str = "Home"):
+    """Display the top navigation bar"""
+    # Initialize navigation state
+    if 'nav_clicked' not in st.session_state:
+        st.session_state.nav_clicked = None
+    
+    st.markdown(
+        f"""
+        <div class='top-nav'>
+            <div style='font-weight: 600; font-size: 18px; color: white;'>
+                📊 People Analytics Assistant
+            </div>
+            <div class='top-nav-items'>
+                <div class='top-nav-item {"active" if current_page == "Home" else ""}' onclick='document.getElementById("nav_home").click()'>
+                    🏠 Home
+                </div>
+                <div class='top-nav-item {"active" if current_page == "About" else ""}' onclick='document.getElementById("nav_about").click()'>
+                    📊 About
+                </div>
+                <div class='top-nav-item {"active" if current_page == "Privacy" else ""}' onclick='document.getElementById("nav_privacy").click()'>
+                    🔒 Privacy
+                </div>
+                <div class='top-nav-item {"active" if current_page == "Contact" else ""}' onclick='document.getElementById("nav_contact").click()'>
+                    📧 Contact
+                </div>
+                <div class='top-nav-item {"active" if current_page == "Release Notes" else ""}' onclick='document.getElementById("nav_release").click()'>
+                    📋 Release Notes
+                </div>
+            </div>
+            <div class='top-nav-user'>
+                👤 {user_name}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+    
+    # Hidden buttons for navigation
+    col1, col2, col3, col4, col5 = st.columns(5)
+    with col1:
+        if st.button("", key="nav_home", help="Home"):
+            st.switch_page("app.py")
+    with col2:
+        if st.button("", key="nav_about", help="About"):
+            st.switch_page("pages/1_📊_About.py")
+    with col3:
+        if st.button("", key="nav_privacy", help="Privacy"):
+            st.switch_page("pages/2_🔒_Privacy.py")
+    with col4:
+        if st.button("", key="nav_contact", help="Contact"):
+            st.switch_page("pages/3_📧_Contact.py")
+    with col5:
+        if st.button("", key="nav_release", help="Release Notes"):
+            st.switch_page("pages/4_📋_Release_Notes.py")
+    
+    # Hide the buttons with CSS
+    st.markdown(
+        """
+        <style>
+        /* Hide the navigation buttons but keep them functional */
+        button[kind="secondary"] {
+            display: none !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 def display_welcome_message(user_name: str):
     """Display the welcome message in the style of the template"""
